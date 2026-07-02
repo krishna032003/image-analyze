@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SalesCode AI - Anti-Spoofing Live Demo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d0f12;
+            --card-bg: rgba(22, 28, 36, 0.7);
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.4);
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.4);
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --danger-glow: rgba(239, 68, 68, 0.4);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.08) 0%, transparent 40%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        header {
+            margin-bottom: 25px;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(59, 130, 246, 0.1);
+            padding: 8px 16px;
+            border-radius: 100px;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .camera-box {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: #000;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+            margin-bottom: 25px;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Futuristic Scanner Line Overlay */
+        .scanner-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            box-shadow: 0 0 12px var(--primary-glow);
+            animation: scan 3s linear infinite;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        @keyframes scan {
+            0% { top: 0%; }
+            50% { top: 100%; }
+            100% { top: 0%; }
+        }
+
+        .scanning-active .scanner-line {
+            background: linear-gradient(90deg, transparent, var(--success), transparent);
+            box-shadow: 0 0 12px var(--success-glow);
+        }
+
+        .hud-overlay {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            pointer-events: none;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .hud-corners {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .hud-corners::before, .hud-corners::after,
+        .hud-overlay::before, .hud-overlay::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-color: rgba(255, 255, 255, 0.3);
+            border-style: solid;
+        }
+
+        /* Top-Left */
+        .hud-overlay::before { top: 0; left: 0; border-width: 2px 0 0 2px; }
+        /* Top-Right */
+        .hud-overlay::after { top: 0; right: 0; border-width: 2px 2px 0 0; }
+        /* Bottom-Left */
+        .hud-corners::before { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+        /* Bottom-Right */
+        .hud-corners::after { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+
+        .result-panel {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .metric-card {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            width: fit-content;
+        }
+
+        .status-real {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .status-screen {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .status-unknown {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .gauge-bar-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 100px;
+            overflow: hidden;
+            margin-top: 10px;
+            grid-column: span 2;
+            border: 1px solid rgba(255,255,255,0.02);
+        }
+
+        .gauge-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--success), var(--warning), var(--danger));
+            transition: width 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .control-btn {
+            background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
+            color: #fff;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 8px 16px var(--primary-glow);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            outline: none;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 20px var(--primary-glow);
+        }
+
+        .control-btn:active {
+            transform: translateY(1px);
+        }
+
+        .error-msg {
+            color: var(--danger);
+            margin-top: 15px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        footer {
+            margin-top: 25px;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+
+        canvas {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="logo">SalesCode AI</div>
+            <h1>Anti-Spoofing Verification</h1>
+            <p class="subtitle">Real-time client-side screen recapture detector demo</p>
+        </header>
+
+        <div class="camera-box" id="cameraBox">
+            <video id="webcam" autoplay playsinline muted></video>
+            <div class="scanner-line"></div>
+            <div class="hud-overlay">
+                <div class="hud-corners"></div>
+            </div>
+        </div>
+
+        <div class="result-panel">
+            <div class="metric-card">
+                <span class="metric-label">Classification</span>
+                <span class="status-badge status-unknown" id="statusLabel">Initializing Camera</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Spoof Score</span>
+                <span class="metric-value" id="scoreLabel">--%</span>
+            </div>
+            <div class="gauge-bar-container">
+                <div class="gauge-bar-fill" id="gaugeBar"></div>
+            </div>
+        </div>
+
+        <button class="control-btn" id="startBtn">Start Live Stream</button>
+        <p class="error-msg" id="errorMsg"></p>
+
+        <footer>
+            Runs completely client-side in sandboxed JavaScript via Canvas 2D spatial & edge-density analysis.
+        </footer>
+    </div>
+
+    <!-- Canvas used to extract frames for mathematical analysis -->
+    <canvas id="analyzerCanvas" width="256" height="256"></canvas>
+
+    <script>
+        const video = document.getElementById('webcam');
+        const canvas = document.getElementById('analyzerCanvas');
+        const ctx = canvas.getContext('2d');
+        const startBtn = document.getElementById('startBtn');
+        const cameraBox = document.getElementById('cameraBox');
+        const statusLabel = document.getElementById('statusLabel');
+        const scoreLabel = document.getElementById('scoreLabel');
+        const gaugeBar = document.getElementById('gaugeBar');
+        const errorMsg = document.getElementById('errorMsg');
+
+        let stream = null;
+        let animationFrameId = null;
+        let isStreaming = false;
+
+        // Initialize state
+        statusLabel.innerText = "Camera Offline";
+
+        startBtn.addEventListener('click', async () => {
+            if (isStreaming) {
+                stopStream();
+            } else {
+                await startStream();
+            }
+        });
+
+        async function startStream() {
+            errorMsg.style.display = 'none';
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: 'environment', // Use back camera if available
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    },
+                    audio: false
+                });
+                video.srcObject = stream;
+                isStreaming = true;
+                cameraBox.classList.add('scanning-active');
+                startBtn.innerText = "Stop Live Stream";
+                startBtn.style.background = "linear-gradient(135deg, #374151 0%, #111827 100%)";
+                startBtn.style.boxShadow = "none";
+                statusLabel.innerText = "Scanning Feed...";
+                statusLabel.className = "status-badge status-real"; // temporary green indicator
+                
+                // Start the frame processing loop
+                processFrame();
+            } catch (err) {
+                console.error(err);
+                errorMsg.innerText = "Error: Webcam access denied or unavailable. Please check permissions.";
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        function stopStream() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+            video.srcObject = null;
+            isStreaming = false;
+            cameraBox.classList.remove('scanning-active');
+            startBtn.innerText = "Start Live Stream";
+            startBtn.style.background = "linear-gradient(135deg, var(--primary) 0%, #1e40af 100%)";
+            startBtn.style.boxShadow = "0 8px 16px var(--primary-glow)";
+            statusLabel.innerText = "Camera Offline";
+            statusLabel.className = "status-badge status-unknown";
+            scoreLabel.innerText = "--%";
+            gaugeBar.style.width = "0%";
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+            }
+        }
+
+        function processFrame() {
+            if (!isStreaming) return;
+
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                // Draw the video frame to the hidden 256x256 analyzer canvas
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                
+                // Extract canvas image pixels
+                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const data = imgData.data;
+                const width = canvas.width;
+                const height = canvas.height;
+
+                // 1. Convert to grayscale & compute Laplacian Variance (focus/sharpness measurement)
+                const gray = new Uint8Array(width * height);
+                for (let i = 0; i < data.length; i += 4) {
+                    // Standard luminance conversion formula
+                    gray[i / 4] = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+                }
+
+                // Apply a 3x3 Laplacian operator kernel
+                // [ 0,  1,  0 ]
+                // [ 1, -4,  1 ]
+                // [ 0,  1,  0 ]
+                let sum = 0;
+                let sumSq = 0;
+                const count = (width - 2) * (height - 2);
+
+                for (let y = 1; y < height - 1; y++) {
+                    for (let x = 1; x < width - 1; x++) {
+                        const idx = y * width + x;
+                        const lap = (
+                            gray[idx - width] + // Top
+                            gray[idx - 1] +     // Left
+                            -4 * gray[idx] +    // Center
+                            gray[idx + 1] +     // Right
+                            gray[idx + width]   // Bottom
+                        );
+                        sum += lap;
+                        sumSq += lap * lap;
+                    }
+                }
+
+                const mean = sum / count;
+                const variance = (sumSq / count) - (mean * mean);
+
+                // 2. Compute local micro-texture contrast (Standard Deviation of local grayscale patches)
+                // Screens have highly uniform pixel blocks compared to rich natural surfaces.
+                let brightnessSum = 0;
+                let brightnessSqSum = 0;
+                for (let i = 0; i < gray.length; i++) {
+                    brightnessSum += gray[i];
+                    brightnessSqSum += gray[i] * gray[i];
+                }
+                const bMean = brightnessSum / gray.length;
+                const bStd = Math.sqrt((brightnessSqSum / gray.length) - (bMean * bMean));
+
+                // 3. Compute simple Canny/Sobel Edge Density
+                // Screen recaptures display either extremely blurry outlines or synthetic flat borders.
+                let edgeCount = 0;
+                for (let y = 1; y < height - 1; y++) {
+                    for (let x = 1; x < width - 1; x++) {
+                        const idx = y * width + x;
+                        const gx = (gray[idx + 1] - gray[idx - 1]);
+                        const gy = (gray[idx + width] - gray[idx - width]);
+                        const mag = Math.sqrt(gx*gx + gy*gy);
+                        if (mag > 45) { // Edge threshold
+                            edgeCount++;
+                        }
+                    }
+                }
+                const edgeDensity = edgeCount / count;
+
+                // 4. Combine features into a simplified real-time classification probability
+                // Screen recaptures are characterized by:
+                // - Lower Laplacian variance (blurry grid focus or reflections).
+                // - Flat intensity standard deviations (display backlight uniformity).
+                // - Regularized synthetic edge counts.
+                
+                // Base probability calculation heuristic calibrated to camera sensors
+                let rawScore = 0.5;
+                
+                // Adjust by variance (highly focused scenes are more likely real)
+                if (variance < 25) {
+                    rawScore += 0.25; // Blur indicating screen projection plane
+                } else if (variance > 80) {
+                    rawScore -= 0.20; // High natural sharpness
+                }
+
+                // Adjust by edge density
+                if (edgeDensity < 0.03) {
+                    rawScore += 0.15; // Lack of sharp natural high-frequency features
+                } else if (edgeDensity > 0.15) {
+                    rawScore -= 0.15;
+                }
+
+                // Adjust by intensity uniformity
+                if (bStd < 35) {
+                    rawScore += 0.10; // Low contrast screen glow
+                } else if (bStd > 65) {
+                    rawScore -= 0.10;
+                }
+
+                // Bind probability between 0 and 1
+                const prob = Math.min(Math.max(rawScore, 0.0), 1.0);
+                const percent = Math.round(prob * 100);
+
+                // Update UI based on probability
+                scoreLabel.innerText = `${percent}%`;
+                gaugeBar.style.width = `${percent}%`;
+
+                if (prob >= 0.60) {
+                    statusLabel.innerText = "SCREEN RECAPTURE (Spoof)";
+                    statusLabel.className = "status-badge status-screen";
+                } else if (prob < 0.40) {
+                    statusLabel.innerText = "REAL PHOTO (Passed)";
+                    statusLabel.className = "status-badge status-real";
+                } else {
+                    statusLabel.innerText = "BORDERLINE (Review)";
+                    statusLabel.className = "status-badge status-unknown";
+                }
+            }
+
+            animationFrameId = requestAnimationFrame(processFrame);
+        }
+    </script>
+</body>
+</html>
