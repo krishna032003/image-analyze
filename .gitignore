@@ -40,4 +40,9 @@ env/
 *.log
 submission.zip
 Salescode_submission.zip
-data/
+
+# Ignore images inside data/ but keep the directory structure
+data/real/*
+!data/real/.gitkeep
+data/screen/*
+!data/screen/.gitkeep
